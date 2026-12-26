@@ -216,7 +216,7 @@ def prefer_punct_break(string, last, hardbreak):
     than the hardbreak, return end of the string
     """
 
-    if len(string[last:]) <= hardbreak:
+    if len(string) - last <= hardbreak:
         return last + hardbreak + 1
 
     softbreak = int(hardbreak / 2) + 1
@@ -238,10 +238,10 @@ def split_for_translation(to_translate, n_users):
     to processes hanging on read/write)."""
     all_split = []              # [].append and join faster than str +=
     last = 0
-    rounds = 0
-    while last < len(to_translate) and rounds < 10:
-        rounds += 1
-        hardbreak = hardbreak_fn(to_translate[last:], n_users)
+    while last < len(to_translate):
+        # PIPE_BUF bytes never hold more than PIPE_BUF characters, so there's
+        # no need to encode all of the remaining text for each part:
+        hardbreak = hardbreak_fn(to_translate[last:last + PIPE_BUF], n_users)
         next = prefer_punct_break(to_translate, last, hardbreak)
         all_split.append(to_translate[last:next])
         # logging.getLogger().setLevel(logging.DEBUG)
